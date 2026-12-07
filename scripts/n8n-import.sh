@@ -9,11 +9,10 @@ n8n() { docker compose exec -T n8n n8n "$@"; }
 # Workflow ids are fixed in the JSON, so re-running updates instead of duplicating.
 n8n import:workflow --separate --input=/workflows
 
-# The error handler is used via settings.errorWorkflow and needs no activation.
-for id in lendloopNotifyWf lendloopOverdue1; do
+# n8n 2.x only runs published workflows, and that includes the error workflow.
+# A running n8n picks up the change within a few seconds, no restart needed.
+for id in lendloopErrorWf1 lendloopNotifyWf lendloopOverdue1; do
   n8n publish:workflow --id="$id"
 done
 
-# Activation through the CLI takes effect when n8n starts.
-docker compose restart n8n
 n8n list:workflow
