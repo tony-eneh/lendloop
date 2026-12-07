@@ -1,0 +1,20 @@
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# env files: only the .example templates are committed
+.env
+.env*.local
+n8n/.env
+
+# local Convex deployment state and n8n data
+.convex/
+n8n/data/
+
+.DS_Store
+
+# Clerk keyless mode (dev without keys)
+.clerk/
