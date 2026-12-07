@@ -91,7 +91,7 @@ export const recordFailure = internalMutation({
       loanId: loanId ?? undefined,
       kind: "failure",
       status: "failed",
-      idempotencyKey: `n8n-failure:${args.executionId}`,
+      idempotencyKey: `n8n-failure:${args.workflow}:${args.executionId}`,
       detail: `${where}: ${args.message}`.slice(0, 500),
     });
     return { created };
