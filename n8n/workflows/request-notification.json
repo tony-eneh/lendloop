@@ -1,0 +1,181 @@
+{
+  "id": "lendloopNotifyWf",
+  "name": "LendLoop - Request notification",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lendloop/loan-events",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "id": "2f6b2a52-3c1e-4b8e-9e0a-0b9a4d6c1a01",
+      "name": "Loan event webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "6f1d2c3b-8a4e-4f5d-9c6b-7e8f9a0b1c2d"
+    },
+    {
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\n\n// Verify the Convex signature over the exact raw body before trusting anything.\nconst item = $input.first();\nconst headers = item.json.headers ?? {};\nconst timestamp = String(headers['x-lendloop-timestamp'] ?? '');\nconst signature = String(headers['x-lendloop-signature'] ?? '');\nconst rawBody = (await this.helpers.getBinaryDataBuffer(0, 'data')).toString('utf8');\nconst secret = $env.LENDLOOP_WEBHOOK_SECRET;\nif (!secret) throw new Error('LENDLOOP_WEBHOOK_SECRET is not set in the n8n environment');\n\nconst fresh = /^\\d+$/.test(timestamp) && Math.abs(Date.now() / 1000 - Number(timestamp)) <= 300;\nconst expected = crypto.createHmac('sha256', secret).update(`${timestamp}.${rawBody}`).digest();\nconst given = /^[0-9a-f]{64}$/i.test(signature) ? Buffer.from(signature, 'hex') : Buffer.alloc(0);\nconst valid = fresh && given.length === expected.length && crypto.timingSafeEqual(given, expected);\n\nif (!valid) return [{ json: { valid: false } }];\n// Pass on only the parsed event: headers and the raw body stop here.\nreturn [{ json: { valid: true, event: JSON.parse(rawBody) } }];\n"
+      },
+      "id": "2f6b2a52-3c1e-4b8e-9e0a-0b9a4d6c1a02",
+      "name": "Verify signature",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8c3c1a4e-6d0a-4bfb-9d38-1f5a2f0c9b11",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2f6b2a52-3c1e-4b8e-9e0a-0b9a4d6c1a03",
+      "name": "Signature valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mock notification: builds the message and logs it instead of sending email.\n// Swap this node for Send Email / Slack / Discord with an n8n credential.\nconst { event } = $input.first().json;\n\n// Convex retries until it gets a 2xx, so drop events we already handled.\nconst state = $getWorkflowStaticData('global');\nstate.seenEventIds = state.seenEventIds ?? [];\nif (state.seenEventIds.includes(event.eventId)) {\n  return [{ json: { eventId: event.eventId, duplicate: true } }];\n}\nstate.seenEventIds = [...state.seenEventIds, event.eventId].slice(-500);\n\nconst range = event.startDate === event.endDate ? event.startDate : `${event.startDate} to ${event.endDate}`;\nconst subjects = {\n  'loan.requested': `New request to borrow your ${event.toolName}`,\n  'loan.approved': `Your request for the ${event.toolName} was approved`,\n  'loan.declined': `Your request for the ${event.toolName} was declined`,\n  'loan.cancelled': `A request for your ${event.toolName} was cancelled`,\n  'loan.returned': `Thanks for returning the ${event.toolName}`,\n};\nconst subject = subjects[event.eventType] ?? `LendLoop update: ${event.toolName}`;\nconst text = `Hi ${event.recipient.firstName}, ${subject.charAt(0).toLowerCase()}${subject.slice(1)} (${range}). Open LendLoop for details.`;\n\n// Log a masked address: full emails do not belong in logs.\nconst masked = event.recipient.email.replace(/^(.).*(@.*)$/, '$1***$2');\nconsole.log(`[LendLoop] mock email to ${masked}: ${subject}`);\n\nreturn [{ json: { eventId: event.eventId, duplicate: false, channel: 'mock-email', to: event.recipient.email, subject, text } }];\n"
+      },
+      "id": "2f6b2a52-3c1e-4b8e-9e0a-0b9a4d6c1a04",
+      "name": "Notify recipient (mock)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, eventId: $json.eventId, duplicate: $json.duplicate }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "2f6b2a52-3c1e-4b8e-9e0a-0b9a4d6c1a05",
+      "name": "Respond 200",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'Invalid or expired signature' }) }}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "2f6b2a52-3c1e-4b8e-9e0a-0b9a4d6c1a06",
+      "name": "Respond 401",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Loan event webhook": {
+      "main": [
+        [
+          {
+            "node": "Verify signature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify signature": {
+      "main": [
+        [
+          {
+            "node": "Signature valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signature valid?": {
+      "main": [
+        [
+          {
+            "node": "Notify recipient (mock)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify recipient (mock)": {
+      "main": [
+        [
+          {
+            "node": "Respond 200",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "lendloopErrorWf1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all"
+  },
+  "pinData": {},
+  "tags": []
+}

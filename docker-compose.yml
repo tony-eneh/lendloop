@@ -1,0 +1,29 @@
+# Local n8n for LendLoop. Secrets come from n8n/.env (copy n8n/.env.example).
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.50.7
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5678:5678"
+    env_file: ./n8n/.env
+    environment:
+      # Code nodes read LENDLOOP_WEBHOOK_SECRET and CONVEX_SITE_URL from the environment
+      # and use node:crypto for HMAC, so allow exactly that.
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      NODE_FUNCTION_ALLOW_BUILTIN: crypto
+      # Mock notifications are written to stdout: `docker compose logs -f n8n`.
+      CODE_ENABLE_STDOUT: "true"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      # Local http only. Remove behind HTTPS in production.
+      N8N_SECURE_COOKIE: "false"
+      WEBHOOK_URL: http://localhost:5678/
+    extra_hosts:
+      # Lets n8n reach the local Convex backend running on the host.
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n/workflows:/workflows:ro
+
+volumes:
+  n8n_data:
