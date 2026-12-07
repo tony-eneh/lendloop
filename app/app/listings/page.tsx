@@ -1,0 +1,177 @@
+"use client";
+
+import { useState } from "react";
+import { useMutation, useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import type { Doc } from "@/convex/_generated/dataModel";
+import { CATEGORIES, CONDITIONS, type Category, type Condition } from "@/convex/lib/constants";
+import { Badge, Button, Card, Empty, ErrorText, Loading, PageHeader, inputClass } from "@/components/ui";
+import { errorMessage } from "@/lib/errors";
+import { categoryLabel, formatDate } from "@/lib/format";
+
+type ToolInput = { name: string; category: Category; condition: Condition; description: string };
+const EMPTY: ToolInput = { name: "", category: "power_tools", condition: "good", description: "" };
+
+export default function ListingsPage() {
+  const tools = useQuery(api.tools.mine);
+  const remove = useMutation(api.tools.remove);
+  const [editing, setEditing] = useState<Doc<"tools"> | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function onDelete(tool: Doc<"tools">) {
+    if (!confirm(`Remove "${tool.name}"? Pending requests will be declined.`)) return;
+    setError(null);
+    try {
+      await remove({ toolId: tool._id });
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  }
+
+  return (
+    <>
+      <PageHeader title="My listings" subtitle="Tools you are willing to lend." />
+      <div className="grid gap-8 md:grid-cols-[1fr_1.4fr]">
+        <ToolForm key={editing?._id ?? "new"} tool={editing} onDone={() => setEditing(null)} />
+        <div className="space-y-3">
+          <ErrorText message={error} />
+          {tools === undefined ? (
+            <Loading />
+          ) : tools.length === 0 ? (
+            <Empty>You have not listed any tools yet.</Empty>
+          ) : (
+            tools.map((tool) => (
+              <Card key={tool._id}>
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <h3 className="font-medium">{tool.name}</h3>
+                    <p className="text-xs text-stone-500">
+                      {categoryLabel(tool.category)} · {tool.condition} condition
+                    </p>
+                    {tool.description && <p className="mt-2 text-sm text-stone-600">{tool.description}</p>}
+                    <div className="mt-2">
+                      {tool.onLoanUntil ? (
+                        <Badge tone="amber">On loan until {formatDate(tool.onLoanUntil)}</Badge>
+                      ) : (
+                        <Badge tone="green">Available</Badge>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button variant="secondary" onClick={() => setEditing(tool)}>
+                      Edit
+                    </Button>
+                    <Button variant="danger" onClick={() => onDelete(tool)}>
+                      Delete
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+            ))
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function ToolForm({ tool, onDone }: { tool: Doc<"tools"> | null; onDone: () => void }) {
+  const create = useMutation(api.tools.create);
+  const update = useMutation(api.tools.update);
+  const [values, setValues] = useState<ToolInput>(
+    tool
+      ? { name: tool.name, category: tool.category, condition: tool.condition, description: tool.description }
+      : EMPTY,
+  );
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const set = <K extends keyof ToolInput>(key: K, value: ToolInput[K]) =>
+    setValues((v) => ({ ...v, [key]: value }));
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      if (tool) await update({ toolId: tool._id, ...values });
+      else await create(values);
+      setValues(EMPTY);
+      onDone();
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card className="h-fit">
+      <form onSubmit={submit} className="space-y-3">
+        <h2 className="font-medium">{tool ? "Edit tool" : "List a tool"}</h2>
+        <label className="block text-sm">
+          Name
+          <input
+            required
+            maxLength={80}
+            value={values.name}
+            onChange={(e) => set("name", e.target.value)}
+            className={inputClass}
+            placeholder="Cordless drill"
+          />
+        </label>
+        <div className="grid grid-cols-2 gap-3">
+          <label className="block text-sm">
+            Category
+            <select
+              value={values.category}
+              onChange={(e) => set("category", e.target.value as Category)}
+              className={inputClass}
+            >
+              {CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {categoryLabel(c)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-sm">
+            Condition
+            <select
+              value={values.condition}
+              onChange={(e) => set("condition", e.target.value as Condition)}
+              className={inputClass}
+            >
+              {CONDITIONS.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <label className="block text-sm">
+          Short description
+          <textarea
+            maxLength={500}
+            rows={3}
+            value={values.description}
+            onChange={(e) => set("description", e.target.value)}
+            className={inputClass}
+            placeholder="18V, two batteries, bits included."
+          />
+        </label>
+        <ErrorText message={error} />
+        <div className="flex gap-2">
+          <Button type="submit" disabled={busy}>
+            {tool ? "Save changes" : "List tool"}
+          </Button>
+          {tool && (
+            <Button type="button" variant="secondary" onClick={onDone}>
+              Cancel
+            </Button>
+          )}
+        </div>
+      </form>
+    </Card>
+  );
+}
