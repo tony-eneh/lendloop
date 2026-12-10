@@ -8,6 +8,7 @@ import { CATEGORIES, type Category } from "@/convex/lib/constants";
 import { Badge, Button, Card, Empty, ErrorText, Loading, PageHeader, inputClass } from "@/components/ui";
 import { CategoryIcon } from "@/components/category";
 import { ToolVisual } from "@/components/ToolVisual";
+import { SearchArt } from "@/components/illustrations";
 import { errorMessage } from "@/lib/errors";
 import { Send, ShieldCheck } from "lucide-react";
 import { categoryLabel, formatDate, formatRange, todayIso } from "@/lib/format";
@@ -39,7 +40,11 @@ export default function BrowsePage() {
       {tools === undefined ? (
         <Loading />
       ) : tools.length === 0 ? (
-        <Empty>No tools in this category yet.</Empty>
+        <Empty art={<SearchArt />} title="Nothing here yet">
+          {category
+            ? `No one has listed anything under ${categoryLabel(category)}. Try another category.`
+            : "No tools have been listed yet. Be the first from My listings."}
+        </Empty>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {tools.map((tool) => (

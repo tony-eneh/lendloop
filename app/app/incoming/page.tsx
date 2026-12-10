@@ -6,6 +6,7 @@ import { LoanCard } from "@/components/LoanCard";
 import { Button, Empty, ErrorText, Loading, PageHeader } from "@/components/ui";
 import { useLoanAction } from "@/components/useLoanAction";
 import { Check, Undo2, X } from "lucide-react";
+import { InboxArt } from "@/components/illustrations";
 
 export default function IncomingRequestsPage() {
   const loans = useQuery(api.loans.incoming);
@@ -18,7 +19,9 @@ export default function IncomingRequestsPage() {
       {loans === undefined ? (
         <Loading />
       ) : loans.length === 0 ? (
-        <Empty>Nobody has asked to borrow your tools yet.</Empty>
+        <Empty art={<InboxArt />} title="No requests for your tools yet">
+          When a neighbor asks to borrow something you lend, it shows up here.
+        </Empty>
       ) : (
         <div className="space-y-3">
           {loans.map((loan) => {

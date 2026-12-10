@@ -10,6 +10,7 @@ import { errorMessage } from "@/lib/errors";
 import { Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { categoryLabel, formatDate } from "@/lib/format";
 import { ToolVisual } from "@/components/ToolVisual";
+import { ToolboxArt } from "@/components/illustrations";
 
 type ToolInput = { name: string; category: Category; condition: Condition; description: string };
 const EMPTY: ToolInput = { name: "", category: "power_tools", condition: "good", description: "" };
@@ -40,7 +41,9 @@ export default function ListingsPage() {
           {tools === undefined ? (
             <Loading />
           ) : tools.length === 0 ? (
-            <Empty>You have not listed any tools yet.</Empty>
+            <Empty art={<ToolboxArt />} title="Your toolbox is empty">
+              List a tool with the form and neighbors can ask to borrow it.
+            </Empty>
           ) : (
             tools.map((tool) => (
               <Card key={tool._id}>

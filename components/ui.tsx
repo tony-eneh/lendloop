@@ -70,11 +70,14 @@ export function PageHeader({ title, subtitle }: { title: string; subtitle?: stri
   );
 }
 
-export function Empty({ children }: { children: ReactNode }) {
+/** Empty state: optional illustration, a short title and a hint. */
+export function Empty({ art, title, children }: { art?: ReactNode; title?: string; children: ReactNode }) {
   return (
-    <p className="rounded-lg border border-dashed border-stone-300 p-8 text-center text-sm text-stone-500">
-      {children}
-    </p>
+    <div className="rounded-lg border border-dashed border-stone-300 bg-white/60 px-6 py-8 text-center">
+      {art}
+      {title && <p className={`font-medium text-stone-800 ${art ? "mt-3" : ""}`}>{title}</p>}
+      <p className={`text-sm text-stone-500 ${art || title ? "mt-1" : ""}`}>{children}</p>
+    </div>
   );
 }
 

@@ -5,13 +5,20 @@ import { api } from "@/convex/_generated/api";
 import { categoryLabel } from "@/lib/format";
 import { CategoryIcon } from "./category";
 import { ToolVisual } from "./ToolVisual";
+import { ToolboxArt } from "./illustrations";
 import { Badge, Empty, Loading } from "./ui";
 
 /** Read-only list for signed-out visitors: name and category only. */
 export function PublicToolList() {
   const tools = useQuery(api.tools.listPublic);
   if (tools === undefined) return <Loading />;
-  if (tools.length === 0) return <Empty>No tools listed yet. Be the first to lend one.</Empty>;
+  if (tools.length === 0) {
+    return (
+      <Empty art={<ToolboxArt />} title="The board is empty">
+        No tools listed yet. Sign in and be the first to lend one.
+      </Empty>
+    );
+  }
 
   return (
     <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

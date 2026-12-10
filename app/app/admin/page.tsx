@@ -8,6 +8,7 @@ import { Activity } from "@/components/LoanCard";
 import { Badge, Button, Card, Empty, ErrorText, Loading, PageHeader, StatusBadge } from "@/components/ui";
 import { errorMessage } from "@/lib/errors";
 import { ShieldCheck, ShieldOff, Trash2 } from "lucide-react";
+import { LoopArt } from "@/components/illustrations";
 import { activityLabel, categoryLabel, formatRange, timeAgo } from "@/lib/format";
 
 // Visible only to admins in the nav. The real check is requireAdmin in convex/admin.ts:
@@ -127,7 +128,7 @@ function Loans() {
   return (
     <Section title="All loans">
       {loans.length === 0 ? (
-        <Empty>No loans yet.</Empty>
+        <Empty art={<LoopArt />}>No loans yet.</Empty>
       ) : (
         <div className="space-y-2">
           {loans.map((loan) => (
@@ -155,7 +156,7 @@ function AutomationLog() {
   return (
     <Section title="Automation activity">
       {events.length === 0 ? (
-        <Empty>No automation runs recorded yet.</Empty>
+        <Empty art={<LoopArt />}>No automation runs recorded yet.</Empty>
       ) : (
         <Card className="divide-y divide-stone-100 p-0 text-sm">
           {events.map((event) => (
