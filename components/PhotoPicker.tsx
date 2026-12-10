@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { ImagePlus, Trash2 } from "lucide-react";
 import { IMAGE_TYPES, MAX_IMAGE_BYTES } from "@/convex/lib/constants";
-import { Button } from "./ui";
+import { Button } from "./ui/button";
+import { Label } from "./ui/label";
 
 /** What the form should do with the photo on save. */
 export type PhotoChange = { kind: "keep" } | { kind: "remove" } | { kind: "replace"; file: File };
@@ -49,26 +50,33 @@ export function PhotoPicker({
   }
 
   return (
-    <div className="text-sm">
-      Photo <span className="text-stone-400">(optional)</span>
-      <div className="mt-1 flex items-center gap-3">
+    <div className="space-y-1.5">
+      <Label htmlFor="tool-photo">
+        Photo <span className="font-normal text-muted-foreground">(optional)</span>
+      </Label>
+      <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={() => input.current?.click()}
-          className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md border border-dashed border-stone-300 bg-stone-50 text-stone-400 hover:border-brand-600 hover:text-brand-600"
+          className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed border-input bg-muted/50 text-muted-foreground transition-colors hover:border-primary hover:text-primary"
           aria-label={shown ? "Change photo" : "Add a photo"}
         >
           {shown ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={shown} alt="Selected photo" className="h-full w-full object-cover" />
+            <img src={shown} alt="Selected photo" className="size-full object-cover" />
           ) : (
-            <ImagePlus aria-hidden className="h-6 w-6" />
+            <ImagePlus aria-hidden className="size-6" />
           )}
         </button>
-        <div className="space-y-1 text-xs text-stone-500">
+        <div className="space-y-1.5 text-xs text-muted-foreground">
           <p>JPEG, PNG or WebP, up to 5 MB.</p>
           {shown && (
-            <Button type="button" variant="danger" onClick={() => onChange(currentUrl ? { kind: "remove" } : { kind: "keep" })}>
+            <Button
+              type="button"
+              size="sm"
+              variant="destructive"
+              onClick={() => onChange(currentUrl ? { kind: "remove" } : { kind: "keep" })}
+            >
               <Trash2 aria-hidden />
               Remove photo
             </Button>
@@ -76,10 +84,12 @@ export function PhotoPicker({
         </div>
       </div>
       <input
+        id="tool-photo"
         ref={input}
         type="file"
         accept={IMAGE_TYPES.join(",")}
-        className="hidden"
+        className="sr-only"
+        tabIndex={-1}
         onChange={(e) => pick(e.target.files?.[0])}
       />
     </div>

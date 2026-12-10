@@ -1,54 +1,54 @@
 import Link from "next/link";
 import { Show, SignInButton } from "@clerk/nextjs";
+import { ArrowRight } from "lucide-react";
+import { Logo } from "@/components/Logo";
 import { PublicToolList } from "@/components/PublicToolList";
+import { Button } from "@/components/ui/button";
 
 export default function LandingPage() {
   return (
-    <main className="mx-auto max-w-4xl px-6 py-16">
+    <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-16">
       <header className="flex items-center justify-between">
-        <span className="text-lg font-semibold tracking-tight">
-          Lend<span className="text-brand-600">Loop</span>
-        </span>
+        <Logo className="text-lg" />
         <Show when="signed-in">
-          <Link href="/app" className="text-sm font-medium text-brand-700 hover:underline">
-            Open the board
-          </Link>
+          <Button asChild variant="ghost">
+            <Link href="/app">Open the board</Link>
+          </Button>
         </Show>
       </header>
 
-      <section className="py-16 text-center">
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
+      <section className="py-12 text-center sm:py-16">
+        <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-5xl">
           Borrow what you need.
           <br />
           Lend what you don&apos;t.
         </h1>
-        <p className="mx-auto mt-4 max-w-xl text-stone-600">
-          LendLoop is a tool-lending board for your neighborhood. List the drill you use twice a
-          year, borrow a tent for the weekend, and let reminders take care of the returns.
+        <p className="mx-auto mt-4 max-w-xl text-pretty text-muted-foreground">
+          LendLoop is a tool-lending board for your neighborhood. List the drill you use twice a year, borrow a tent
+          for the weekend, and let reminders take care of the returns.
         </p>
         <div className="mt-8">
           <Show when="signed-out">
             <SignInButton mode="modal" forceRedirectUrl="/app">
-              <button className="rounded-md bg-brand-600 px-5 py-2.5 font-medium text-white hover:bg-brand-700">
+              <Button size="lg" className="h-11 px-5 text-base">
                 Sign in to lend or borrow
-              </button>
+                <ArrowRight aria-hidden />
+              </Button>
             </SignInButton>
           </Show>
           <Show when="signed-in">
-            <Link
-              href="/app"
-              className="rounded-md bg-brand-600 px-5 py-2.5 font-medium text-white hover:bg-brand-700"
-            >
-              Go to the board
-            </Link>
+            <Button asChild size="lg" className="h-11 px-5 text-base">
+              <Link href="/app">
+                Go to the board
+                <ArrowRight aria-hidden />
+              </Link>
+            </Button>
           </Show>
         </div>
       </section>
 
       <section>
-        <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-stone-500">
-          Available now
-        </h2>
+        <h2 className="mb-4 text-sm font-semibold tracking-wide text-muted-foreground uppercase">Available now</h2>
         <PublicToolList />
       </section>
     </main>
