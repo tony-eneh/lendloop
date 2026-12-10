@@ -4,13 +4,15 @@
 
 LendLoop is a neighborhood tool-lending board. Neighbors list tools they are happy to lend, request to borrow each other's tools for a date range, and get notifications and overdue reminders from n8n workflows.
 
-Stack: Next.js 16 (App Router) · Clerk · Convex · n8n · TypeScript · Tailwind CSS · Vitest + convex-test.
+Stack: Next.js 16 (App Router) · Clerk · Convex · n8n · TypeScript · Tailwind CSS + shadcn/ui · Vitest + convex-test.
 
 ## What is in the box
 
 - **Public landing page** with a read-only list of available tools (name and category only) and a "Sign in to lend or borrow" button.
 - **Signed-in app**: browse all tools with availability and a category filter, request a date range, and manage everything from *My listings*, *My requests* and *Incoming requests*.
-- **Roles**: `user` and `admin`, enforced inside every Convex function. Admins can remove any listing, see all loans, mark Trusted Lenders and review automation activity.
+- **Roles**: `user` and `admin`, enforced inside every Convex function.
+- **Admin console** (`/app/admin`): a sidebar with Overview, Members, Listings, Loans and Automation. Each area is a data table with server-side pagination and filters (search, role, trust, category, loan status including overdue, event type and result) kept in the URL. Admins remove listings, mark Trusted Lenders and review every loan and automation run.
+- **Works on phones**: mobile-first layouts, a slide-out menu (member nav and admin sidebar), 44 px touch targets and 16 px form text on touch screens, tables that scroll inside their card. Checked at 375, 768 and 1280 px wide.
 - **Automation** with three n8n workflows: request notifications, daily overdue reminders and an error handler. Traffic in both directions is HMAC-signed, write-backs are idempotent and failures are visible in the app.
 - **Listing photos** (optional): uploaded to Convex file storage and checked server-side. Tools without a photo get a category placeholder, and empty views have small illustrations.
 - **Bonus**: each loan shows its recent automation activity, for example "Reminder sent 2 days ago" or "Notification failed 5 minutes ago".
@@ -191,6 +193,8 @@ requested ──lender──> approved ──lender──> returned
 
 Anything else is rejected. Further rules: dates must be valid ISO dates, start on or before end, not in the past and at most 30 days; a request cannot overlap an approved loan, and approval re-checks overlap (two pending requests for the same dates cannot both be approved). A tool that is currently lent out cannot be deleted; deleting a tool with pending requests declines them and notifies the borrowers.
 
+Admin lists are paginated in Convex (`.paginate()` on an index, or on a search index for text search), so they stay cheap as tables grow; filters map to indexes (`by_status`, `by_category`, `by_kind_status`...) rather than scanning.
+
 The UI hides what a user cannot do (for example the Admin tab), but that is convenience only. The proxy (`proxy.ts`) redirects signed-out visitors away from `/app`; the actual security boundary is the Convex functions.
 
 ## Security and data-minimization decisions
@@ -205,6 +209,7 @@ The UI hides what a user cannot do (for example the Admin tab), but that is conv
   - Signed-in users see other neighbors by first name only; emails are visible to admins only.
   - n8n logs mask email addresses (`b***@example.com`), and the verify step forwards only the parsed event, not request headers.
 - **Photo uploads.** Only signed-in users get an upload URL. Attaching a photo is a mutation that re-checks the stored file: JPEG, PNG or WebP only (no SVG, which can carry scripts), at most 5 MB, and not already attached to another listing, so nobody can claim or later delete someone else's photo. Replacing, removing or deleting a tool deletes the old file. A daily cron (`convex/crons.ts`) deletes uploads that were never attached. Photos appear on the public page because they show the tool, not its owner.
+- **Admin lists expose only what the table shows.** Member rows carry name, email, role, trust and join date; nothing else from the user record.
 - **Server-side identity and roles.** User rows are created from the verified JWT by `users.store`; new users always get `role: "user"`. The client never sends a user id or role.
 - **Error messages.** Domain errors are `ConvexError`s with user-facing messages; unexpected errors show a generic message in the UI.
 - **Least exposure for n8n.** The compose file publishes n8n on `127.0.0.1` only, and Code nodes may only load the `crypto` built-in.
@@ -220,6 +225,7 @@ If your shell exports `NODE_ENV=production`, use `NODE_ENV=development npm insta
 
 | File | Covers |
 | --- | --- |
+| `tests/admin.test.ts` | Overview counts; members, listings, loans and automation tables page through every row exactly once; search by name or email; role, trust, category, status and overdue filters. |
 | `tests/rbac.test.ts` | Public query leaks no owner fields; signed-out callers are rejected; users cannot edit or delete others' tools or act on others' loans; non-admins cannot call admin functions; admin powers work. |
 | `tests/loans.test.ts` | Own-tool rule, date validation, overlap on request and on approval, state machine transitions, notification recipients, deleting tools with active loans. |
 | `tests/http.test.ts` | `/n8n/*` endpoints via `t.fetch`: valid signature 200, bad signature 401, stale timestamp 401, missing headers 401, idempotent reminder write-back (exactly one record), failure reports. |
@@ -229,8 +235,11 @@ If your shell exports `NODE_ENV=production`, use `NODE_ENV=development npm insta
 ## Project layout
 
 ```
-app/                    Next.js routes: landing page, /app (browse, listings, requests, incoming, admin)
-components/             UI pieces and the Convex + Clerk provider
+app/                    Next.js routes: landing page; /app/(member) browse, listings, requests, incoming;
+                        /app/admin overview, members, listings, loans, automation (sidebar layout)
+components/ui/          shadcn/ui primitives, themed with LendLoop's colours in app/globals.css
+components/admin/       Data table, pager, URL-synced filters and cursor pagination hook
+components/             App pieces (cards, photo picker, illustrations) and the Convex + Clerk provider
 convex/
   schema.ts             Tables and indexes
   lib/auth.ts           requireUser / requireAdmin / requireOwnTool
