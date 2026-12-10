@@ -81,11 +81,19 @@ The first push fails until `CLERK_JWT_ISSUER_DOMAIN` is set (step 2). That is ex
 ### 2. Connect Clerk
 
 1. In the Clerk dashboard create an application, then open **Integrations > Convex** and activate it. This creates the JWT template named `convex` (audience `convex`) that `convex/auth.config.ts` expects.
-2. Copy the **Frontend API URL** and set it on Convex:
+2. Add the user's name and email to the token. In the `convex` JWT template (or **Sessions > Customize session token** if your instance has no template), add these claims, otherwise every user is stored as "Neighbor" with no email and notifications have nowhere to go:
+   ```json
+   {
+     "email": "{{user.primary_email_address}}",
+     "name": "{{user.full_name}}",
+     "given_name": "{{user.first_name}}"
+   }
+   ```
+3. Copy the **Frontend API URL** and set it on Convex:
    ```bash
    npx convex env set CLERK_JWT_ISSUER_DOMAIN https://<your-app>.clerk.accounts.dev
    ```
-3. Copy `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` into `.env.local` (see `.env.example`). `next build` succeeds without them, but pages return an error at runtime until they are set.
+4. Copy `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` into `.env.local` (see `.env.example`). `next build` succeeds without them, but pages return an error at runtime until they are set.
 
 ### 3. Shared webhook secret
 

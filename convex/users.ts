@@ -12,7 +12,8 @@ export const store = mutation({
     const identity = await ctx.auth.getUserIdentity();
     if (!identity) throw new ConvexError("You must be signed in.");
 
-    const name = identity.name ?? identity.nickname ?? "Neighbor";
+    // Needs the name/email claims on the Clerk token (see README, "Connect Clerk").
+    const name = identity.name?.trim() || identity.givenName || identity.nickname || "Neighbor";
     const email = identity.email ?? "";
     const existing = await getCurrentUser(ctx);
     if (existing) {
