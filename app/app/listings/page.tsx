@@ -9,6 +9,7 @@ import { Badge, Button, Card, Empty, ErrorText, Loading, PageHeader, inputClass 
 import { errorMessage } from "@/lib/errors";
 import { Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { categoryLabel, formatDate } from "@/lib/format";
+import { ToolVisual } from "@/components/ToolVisual";
 
 type ToolInput = { name: string; category: Category; condition: Condition; description: string };
 const EMPTY: ToolInput = { name: "", category: "power_tools", condition: "good", description: "" };
@@ -44,7 +45,8 @@ export default function ListingsPage() {
             tools.map((tool) => (
               <Card key={tool._id}>
                 <div className="flex items-start justify-between gap-3">
-                  <div>
+                  <ToolVisual category={tool.category} name={tool.name} className="h-20 w-20 shrink-0 rounded-md" />
+                  <div className="flex-1">
                     <h3 className="font-medium">{tool.name}</h3>
                     <p className="text-xs text-stone-500">
                       {categoryLabel(tool.category)} · {tool.condition} condition

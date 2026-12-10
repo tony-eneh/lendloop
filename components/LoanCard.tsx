@@ -5,6 +5,7 @@ import type { FunctionReturnType } from "convex/server";
 import type { api } from "@/convex/_generated/api";
 import { activityLabel, formatRange, timeAgo } from "@/lib/format";
 import { Badge, Card, StatusBadge } from "./ui";
+import { ToolVisual } from "./ToolVisual";
 
 export type LoanView = FunctionReturnType<typeof api.loans.myRequests>[number];
 
@@ -21,7 +22,8 @@ export function LoanCard({
   return (
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+        <ToolVisual category={loan.toolCategory} name={loan.toolName} className="h-14 w-14 shrink-0 rounded-md" />
+        <div className="flex-1">
           <div className="flex items-center gap-2">
             <h3 className="font-medium">{loan.toolName}</h3>
             <StatusBadge status={loan.status} />

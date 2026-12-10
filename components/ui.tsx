@@ -58,7 +58,7 @@ export function StatusBadge({ status }: { status: string }) {
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-lg border border-stone-200 bg-white p-4 ${className}`}>{children}</div>;
+  return <div className={`overflow-hidden rounded-lg border border-stone-200 bg-white p-4 ${className}`}>{children}</div>;
 }
 
 export function PageHeader({ title, subtitle }: { title: string; subtitle?: string }) {

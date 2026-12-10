@@ -7,6 +7,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 import { CATEGORIES, type Category } from "@/convex/lib/constants";
 import { Badge, Button, Card, Empty, ErrorText, Loading, PageHeader, inputClass } from "@/components/ui";
 import { CategoryIcon } from "@/components/category";
+import { ToolVisual } from "@/components/ToolVisual";
 import { errorMessage } from "@/lib/errors";
 import { Send, ShieldCheck } from "lucide-react";
 import { categoryLabel, formatDate, formatRange, todayIso } from "@/lib/format";
@@ -43,6 +44,7 @@ export default function BrowsePage() {
         <div className="grid gap-4 md:grid-cols-2">
           {tools.map((tool) => (
             <Card key={tool._id}>
+              <ToolVisual category={tool.category} name={tool.name} className="-mx-4 -mt-4 mb-4 h-40" />
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h3 className="font-medium">{tool.name}</h3>

@@ -106,6 +106,7 @@ export async function describeLoan(ctx: QueryCtx, loan: Doc<"loans">, viewerId: 
   return {
     ...loan,
     toolName: tool?.name ?? "Removed tool",
+    toolCategory: tool?.category ?? ("other" as const),
     counterpartFirstName: counterpart ? firstName(counterpart.name) : "Unknown",
     isOverdue: loan.status === "approved" && loan.endDate < todayIso(),
     activity: activity.map(({ _id, kind, status, detail, createdAt }) => ({
