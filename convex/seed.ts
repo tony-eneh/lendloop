@@ -1,4 +1,5 @@
 import { internalMutation } from "./_generated/server";
+import { memberSearchText } from "./lib/auth";
 import { todayIso } from "./lib/dates";
 
 const shift = (days: number) => todayIso(Date.now() + days * 86_400_000);
@@ -22,6 +23,7 @@ export const demo = internalMutation({
         tokenIdentifier: `seed|${key}`,
         name,
         email: `${key}@example.com`,
+        searchText: memberSearchText(name, `${key}@example.com`),
         role: "user",
         trustedLender,
       });

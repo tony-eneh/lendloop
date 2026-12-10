@@ -102,8 +102,12 @@ describe("admin", () => {
     const alice = await signIn(t, "Alice");
     const toolId = await alice.as.mutation(api.tools.create, drill);
 
-    await expect(alice.as.query(api.admin.listLoans, {})).rejects.toThrow("Admins only.");
-    await expect(alice.as.query(api.admin.listUsers, {})).rejects.toThrow("Admins only.");
+    const paginationOpts = { numItems: 10, cursor: null };
+    await expect(alice.as.query(api.admin.overview, {})).rejects.toThrow("Admins only.");
+    await expect(alice.as.query(api.admin.members, { paginationOpts })).rejects.toThrow("Admins only.");
+    await expect(alice.as.query(api.admin.listings, { paginationOpts })).rejects.toThrow("Admins only.");
+    await expect(alice.as.query(api.admin.loans, { paginationOpts })).rejects.toThrow("Admins only.");
+    await expect(alice.as.query(api.admin.automation, { paginationOpts })).rejects.toThrow("Admins only.");
     await expect(alice.as.mutation(api.admin.removeTool, { toolId })).rejects.toThrow("Admins only.");
     await expect(
       alice.as.mutation(api.admin.setTrustedLender, { userId: alice.userId, trusted: true }),
@@ -118,7 +122,8 @@ describe("admin", () => {
     const toolId = await alice.as.mutation(api.tools.create, drill);
     await bob.as.mutation(api.loans.request, { toolId, startDate: addDays(1), endDate: addDays(2) });
 
-    expect(await admin.as.query(api.admin.listLoans, {})).toHaveLength(1);
+    const loans = await admin.as.query(api.admin.loans, { paginationOpts: { numItems: 10, cursor: null } });
+    expect(loans.page).toHaveLength(1);
 
     await admin.as.mutation(api.admin.setTrustedLender, { userId: alice.userId, trusted: true });
     const [listed] = await bob.as.query(api.tools.list, {});

@@ -38,6 +38,8 @@ export async function requireOwnTool(
   return tool;
 }
 
+export const memberSearchText = (name: string, email: string) => `${name} ${email}`.toLowerCase();
+
 export function firstName(name: string): string {
   return name.trim().split(/\s+/)[0] || "Neighbor";
 }

@@ -17,9 +17,12 @@ export default defineSchema({
     email: v.string(),
     role: v.union(v.literal("admin"), v.literal("user")),
     trustedLender: v.boolean(),
+    // "name email", lowercased: lets admins search members by either.
+    searchText: v.optional(v.string()),
   })
     .index("by_token", ["tokenIdentifier"])
-    .index("by_email", ["email"]),
+    .index("by_email", ["email"])
+    .searchIndex("search_members", { searchField: "searchText", filterFields: ["role", "trustedLender"] }),
 
   tools: defineTable({
     ownerId: v.id("users"),
@@ -32,7 +35,8 @@ export default defineSchema({
   })
     .index("by_owner", ["ownerId"])
     .index("by_category", ["category"])
-    .index("by_image", ["imageId"]),
+    .index("by_image", ["imageId"])
+    .searchIndex("search_name", { searchField: "name", filterFields: ["category"] }),
 
   loans: defineTable({
     toolId: v.id("tools"),
@@ -48,7 +52,8 @@ export default defineSchema({
     .index("by_tool_status", ["toolId", "status"])
     .index("by_borrower", ["borrowerId"])
     .index("by_lender", ["lenderId"])
-    .index("by_status_endDate", ["status", "endDate"]),
+    .index("by_status_endDate", ["status", "endDate"])
+    .index("by_status", ["status"]),
 
   // Everything the automation layer did, shown per loan in the UI.
   automationEvents: defineTable({
@@ -66,7 +71,9 @@ export default defineSchema({
   })
     .index("by_idempotency_key", ["idempotencyKey"])
     .index("by_loan", ["loanId", "createdAt"])
-    .index("by_kind", ["kind", "createdAt"]),
+    .index("by_kind", ["kind", "createdAt"])
+    .index("by_status", ["status", "createdAt"])
+    .index("by_kind_status", ["kind", "status", "createdAt"]),
 
   // Outbound webhook deliveries to n8n, one row per event, retried with backoff.
   webhookDeliveries: defineTable({

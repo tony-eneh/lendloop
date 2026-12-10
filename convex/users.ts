@@ -1,6 +1,6 @@
 import { ConvexError } from "convex/values";
 import { mutation, query } from "./_generated/server";
-import { getCurrentUser } from "./lib/auth";
+import { getCurrentUser, memberSearchText } from "./lib/auth";
 
 /**
  * Creates or refreshes the caller's user row from their verified Clerk token.
@@ -15,10 +15,11 @@ export const store = mutation({
     // Needs the name/email claims on the Clerk token (see README, "Connect Clerk").
     const name = identity.name?.trim() || identity.givenName || identity.nickname || "Neighbor";
     const email = identity.email ?? "";
+    const searchText = memberSearchText(name, email);
     const existing = await getCurrentUser(ctx);
     if (existing) {
-      if (existing.name !== name || existing.email !== email) {
-        await ctx.db.patch(existing._id, { name, email });
+      if (existing.name !== name || existing.email !== email || existing.searchText !== searchText) {
+        await ctx.db.patch(existing._id, { name, email, searchText });
       }
       return existing._id;
     }
@@ -26,6 +27,7 @@ export const store = mutation({
       tokenIdentifier: identity.tokenIdentifier,
       name,
       email,
+      searchText,
       role: "user",
       trustedLender: false,
     });
