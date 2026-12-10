@@ -39,5 +39,6 @@ export async function deleteTool(ctx: MutationCtx, tool: Doc<"tools">) {
     await ctx.db.patch(loan._id, { status: "declined", updatedAt: Date.now() });
     await enqueueLoanEvent(ctx, { ...loan, status: "declined" });
   }
+  if (tool.imageId) await ctx.storage.delete(tool.imageId);
   await ctx.db.delete(tool._id);
 }

@@ -10,11 +10,14 @@
 
 import type * as admin from "../admin.js";
 import type * as automation from "../automation.js";
+import type * as crons from "../crons.js";
 import type * as http from "../http.js";
+import type * as images from "../images.js";
 import type * as lib_auth from "../lib/auth.js";
 import type * as lib_constants from "../lib/constants.js";
 import type * as lib_dates from "../lib/dates.js";
 import type * as lib_events from "../lib/events.js";
+import type * as lib_images from "../lib/images.js";
 import type * as lib_loans from "../lib/loans.js";
 import type * as lib_signing from "../lib/signing.js";
 import type * as loans from "../loans.js";
@@ -32,11 +35,14 @@ import type {
 declare const fullApi: ApiFromModules<{
   admin: typeof admin;
   automation: typeof automation;
+  crons: typeof crons;
   http: typeof http;
+  images: typeof images;
   "lib/auth": typeof lib_auth;
   "lib/constants": typeof lib_constants;
   "lib/dates": typeof lib_dates;
   "lib/events": typeof lib_events;
+  "lib/images": typeof lib_images;
   "lib/loans": typeof lib_loans;
   "lib/signing": typeof lib_signing;
   loans: typeof loans;

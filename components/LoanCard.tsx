@@ -22,7 +22,12 @@ export function LoanCard({
   return (
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <ToolVisual category={loan.toolCategory} name={loan.toolName} className="h-14 w-14 shrink-0 rounded-md" />
+        <ToolVisual
+          category={loan.toolCategory}
+          name={loan.toolName}
+          imageUrl={loan.toolImageUrl}
+          className="h-14 w-14 shrink-0 rounded-md"
+        />
         <div className="flex-1">
           <div className="flex items-center gap-2">
             <h3 className="font-medium">{loan.toolName}</h3>

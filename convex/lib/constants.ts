@@ -32,3 +32,7 @@ export const LOAN_STATUSES = [
   "returned",
 ] as const;
 export type LoanStatus = (typeof LOAN_STATUSES)[number];
+
+// Listing photos: checked server-side when a photo is attached to a tool.
+export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;

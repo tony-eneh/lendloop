@@ -3,6 +3,7 @@ import type { Doc } from "./_generated/dataModel";
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import { firstName, requireUser } from "./lib/auth";
 import { isIsoDate, rangesOverlap, todayIso } from "./lib/dates";
+import { imageUrl } from "./lib/images";
 import { loansForTool } from "./lib/loans";
 import type { LoanStatus } from "./lib/constants";
 import { enqueueLoanEvent } from "./notifications";
@@ -107,6 +108,7 @@ export async function describeLoan(ctx: QueryCtx, loan: Doc<"loans">, viewerId: 
     ...loan,
     toolName: tool?.name ?? "Removed tool",
     toolCategory: tool?.category ?? ("other" as const),
+    toolImageUrl: tool ? await imageUrl(ctx, tool) : null,
     counterpartFirstName: counterpart ? firstName(counterpart.name) : "Unknown",
     isOverdue: loan.status === "approved" && loan.endDate < todayIso(),
     activity: activity.map(({ _id, kind, status, detail, createdAt }) => ({

@@ -26,8 +26,8 @@ describe("public landing query", () => {
     });
 
     const tools = await t.query(api.tools.listPublic, {});
-    expect(tools).toEqual([{ name: "Cordless drill", category: "power_tools" }]);
-    expect(Object.keys(tools[0]).sort()).toEqual(["category", "name"]);
+    expect(tools).toEqual([{ name: "Cordless drill", category: "power_tools", imageUrl: null }]);
+    expect(Object.keys(tools[0]).sort()).toEqual(["category", "imageUrl", "name"]);
   });
 });
 

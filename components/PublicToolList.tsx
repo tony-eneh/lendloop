@@ -27,7 +27,7 @@ export function PublicToolList() {
           key={`${tool.name}-${i}`}
           className="flex items-center gap-3 rounded-lg border border-stone-200 bg-white p-2 pr-4"
         >
-          <ToolVisual category={tool.category} name={tool.name} className="h-12 w-12 shrink-0 rounded-md" />
+          <ToolVisual category={tool.category} name={tool.name} imageUrl={tool.imageUrl} className="h-12 w-12 shrink-0 rounded-md" />
           <span className="flex-1 font-medium">{tool.name}</span>
           <Badge>
             <CategoryIcon category={tool.category} className="mr-1 h-3 w-3" />

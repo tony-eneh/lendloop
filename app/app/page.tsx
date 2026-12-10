@@ -49,7 +49,7 @@ export default function BrowsePage() {
         <div className="grid gap-4 md:grid-cols-2">
           {tools.map((tool) => (
             <Card key={tool._id}>
-              <ToolVisual category={tool.category} name={tool.name} className="-mx-4 -mt-4 mb-4 h-40" />
+              <ToolVisual category={tool.category} name={tool.name} imageUrl={tool.imageUrl} className="-mx-4 -mt-4 mb-4 h-40 w-[calc(100%+2rem)] max-w-none" />
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h3 className="font-medium">{tool.name}</h3>

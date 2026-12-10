@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import type { Doc } from "@/convex/_generated/dataModel";
+import type { Id } from "@/convex/_generated/dataModel";
+import type { FunctionReturnType } from "convex/server";
+import { PhotoPicker, uploadPhoto, type PhotoChange } from "@/components/PhotoPicker";
 import { CATEGORIES, CONDITIONS, type Category, type Condition } from "@/convex/lib/constants";
 import { Badge, Button, Card, Empty, ErrorText, Loading, PageHeader, inputClass } from "@/components/ui";
 import { errorMessage } from "@/lib/errors";
@@ -14,14 +16,15 @@ import { ToolboxArt } from "@/components/illustrations";
 
 type ToolInput = { name: string; category: Category; condition: Condition; description: string };
 const EMPTY: ToolInput = { name: "", category: "power_tools", condition: "good", description: "" };
+type MyTool = FunctionReturnType<typeof api.tools.mine>[number];
 
 export default function ListingsPage() {
   const tools = useQuery(api.tools.mine);
   const remove = useMutation(api.tools.remove);
-  const [editing, setEditing] = useState<Doc<"tools"> | null>(null);
+  const [editing, setEditing] = useState<MyTool | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function onDelete(tool: Doc<"tools">) {
+  async function onDelete(tool: MyTool) {
     if (!confirm(`Remove "${tool.name}"? Pending requests will be declined.`)) return;
     setError(null);
     try {
@@ -48,7 +51,12 @@ export default function ListingsPage() {
             tools.map((tool) => (
               <Card key={tool._id}>
                 <div className="flex items-start justify-between gap-3">
-                  <ToolVisual category={tool.category} name={tool.name} className="h-20 w-20 shrink-0 rounded-md" />
+                  <ToolVisual
+                    category={tool.category}
+                    name={tool.name}
+                    imageUrl={tool.imageUrl}
+                    className="h-20 w-20 shrink-0 rounded-md"
+                  />
                   <div className="flex-1">
                     <h3 className="font-medium">{tool.name}</h3>
                     <p className="text-xs text-stone-500">
@@ -83,9 +91,11 @@ export default function ListingsPage() {
   );
 }
 
-function ToolForm({ tool, onDone }: { tool: Doc<"tools"> | null; onDone: () => void }) {
+function ToolForm({ tool, onDone }: { tool: MyTool | null; onDone: () => void }) {
   const create = useMutation(api.tools.create);
   const update = useMutation(api.tools.update);
+  const generateUploadUrl = useMutation(api.tools.generateUploadUrl);
+  const [photo, setPhoto] = useState<PhotoChange>({ kind: "keep" });
   const [values, setValues] = useState<ToolInput>(
     tool
       ? { name: tool.name, category: tool.category, condition: tool.condition, description: tool.description }
@@ -101,9 +111,17 @@ function ToolForm({ tool, onDone }: { tool: Doc<"tools"> | null; onDone: () => v
     setBusy(true);
     setError(null);
     try {
-      if (tool) await update({ toolId: tool._id, ...values });
-      else await create(values);
+      // Upload first, then attach: the mutation re-validates the file server-side.
+      let imageId: Id<"_storage"> | null | undefined;
+      if (photo.kind === "replace") {
+        imageId = (await uploadPhoto(await generateUploadUrl(), photo.file)) as Id<"_storage">;
+      } else if (photo.kind === "remove") {
+        imageId = null;
+      }
+      if (tool) await update({ toolId: tool._id, ...values, ...(imageId !== undefined ? { imageId } : {}) });
+      else await create({ ...values, ...(imageId ? { imageId } : {}) });
       setValues(EMPTY);
+      setPhoto({ kind: "keep" });
       onDone();
     } catch (e) {
       setError(errorMessage(e));
@@ -168,6 +186,7 @@ function ToolForm({ tool, onDone }: { tool: Doc<"tools"> | null; onDone: () => v
             placeholder="18V, two batteries, bits included."
           />
         </label>
+        <PhotoPicker currentUrl={tool?.imageUrl ?? null} change={photo} onChange={setPhoto} onError={setError} />
         <ErrorText message={error} />
         <div className="flex gap-2">
           <Button type="submit" disabled={busy}>

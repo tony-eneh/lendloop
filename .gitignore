@@ -21,3 +21,4 @@ n8n/data/
 
 # Written by `next dev`
 AGENTS.md
+.logs/

@@ -27,9 +27,12 @@ export default defineSchema({
     category: categoryValidator,
     condition: conditionValidator,
     description: v.string(),
+    // Optional photo in Convex file storage. Validated when attached (lib/images.ts).
+    imageId: v.optional(v.id("_storage")),
   })
     .index("by_owner", ["ownerId"])
-    .index("by_category", ["category"]),
+    .index("by_category", ["category"])
+    .index("by_image", ["imageId"]),
 
   loans: defineTable({
     toolId: v.id("tools"),
