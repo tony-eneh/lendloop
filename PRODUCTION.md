@@ -28,6 +28,12 @@ What I would change before real neighbors rely on it, roughly in priority order.
 - Add an audit log for admin actions (removals, role and Trusted Lender changes).
 - Store per-user time zones and compute "today" and overdue status in the user's zone.
 
+## Photos
+
+- Check the file's magic bytes in an action instead of trusting the upload's Content-Type, then re-encode and strip EXIF metadata (location data in phone photos) before attaching.
+- Serve resized thumbnails through a CDN or image service rather than the original upload.
+- Add moderation for public photos (report button, admin review queue).
+
 ## Privacy and compliance
 
 - Publish a privacy notice; collect only name and email; define retention for loans, deliveries and automation events (for example delete delivery payloads after 30 days, since they contain an email address).

@@ -12,6 +12,7 @@ Stack: Next.js 16 (App Router) · Clerk · Convex · n8n · TypeScript · Tailwi
 - **Signed-in app**: browse all tools with availability and a category filter, request a date range, and manage everything from *My listings*, *My requests* and *Incoming requests*.
 - **Roles**: `user` and `admin`, enforced inside every Convex function. Admins can remove any listing, see all loans, mark Trusted Lenders and review automation activity.
 - **Automation** with three n8n workflows: request notifications, daily overdue reminders and an error handler. Traffic in both directions is HMAC-signed, write-backs are idempotent and failures are visible in the app.
+- **Listing photos** (optional): uploaded to Convex file storage and checked server-side. Tools without a photo get a category placeholder, and empty views have small illustrations.
 - **Bonus**: each loan shows its recent automation activity, for example "Reminder sent 2 days ago" or "Notification failed 5 minutes ago".
 
 ## Architecture
@@ -202,6 +203,7 @@ The UI hides what a user cannot do (for example the Admin tab), but that is conv
   - Overdue endpoint returns only the borrower's first name and email, tool name and dates.
   - Signed-in users see other neighbors by first name only; emails are visible to admins only.
   - n8n logs mask email addresses (`b***@example.com`), and the verify step forwards only the parsed event, not request headers.
+- **Photo uploads.** Only signed-in users get an upload URL. Attaching a photo is a mutation that re-checks the stored file: JPEG, PNG or WebP only (no SVG, which can carry scripts), at most 5 MB, and not already attached to another listing, so nobody can claim or later delete someone else's photo. Replacing, removing or deleting a tool deletes the old file. A daily cron (`convex/crons.ts`) deletes uploads that were never attached. Photos appear on the public page because they show the tool, not its owner.
 - **Server-side identity and roles.** User rows are created from the verified JWT by `users.store`; new users always get `role: "user"`. The client never sends a user id or role.
 - **Error messages.** Domain errors are `ConvexError`s with user-facing messages; unexpected errors show a generic message in the UI.
 - **Least exposure for n8n.** The compose file publishes n8n on `127.0.0.1` only, and Code nodes may only load the `crypto` built-in.
@@ -220,6 +222,7 @@ If your shell exports `NODE_ENV=production`, use `NODE_ENV=development npm insta
 | `tests/rbac.test.ts` | Public query leaks no owner fields; signed-out callers are rejected; users cannot edit or delete others' tools or act on others' loans; non-admins cannot call admin functions; admin powers work. |
 | `tests/loans.test.ts` | Own-tool rule, date validation, overlap on request and on approval, state machine transitions, notification recipients, deleting tools with active loans. |
 | `tests/http.test.ts` | `/n8n/*` endpoints via `t.fetch`: valid signature 200, bad signature 401, stale timestamp 401, missing headers 401, idempotent reminder write-back (exactly one record), failure reports. |
+| `tests/images.test.ts` | Upload URL needs sign-in; photo shows on all lists; wrong type, SVG and >5 MB rejected; no reusing another listing's photo; replace/remove/delete clean up files; the orphan sweep. |
 | `tests/notifications.test.ts` | Signing helper (known HMAC vector, tamper, wrong secret, stale), outbound payload is signed and minimal, retries with backoff and a visible failure after the last attempt. |
 
 ## Project layout
@@ -233,6 +236,7 @@ convex/
   lib/signing.ts        HMAC sign and verify (Web Crypto)
   tools.ts loans.ts     Public queries and mutations
   admin.ts              Admin-only functions, internal setRole
+  lib/images.ts         Photo checks; images.ts + crons.ts sweep unattached uploads
   notifications.ts      Outbound webhook delivery with retries
   automation.ts http.ts Signed endpoints for n8n
   seed.ts               Demo data (internal)
