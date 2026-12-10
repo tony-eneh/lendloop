@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { CircleCheck, Clock, Undo2, X, type LucideIcon } from "lucide-react";
 
 type Variant = "primary" | "secondary" | "danger";
 
@@ -15,7 +16,7 @@ export function Button({
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
   return (
     <button
-      className={`rounded-md px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition [&_svg]:h-4 [&_svg]:w-4 disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${className}`}
       {...props}
     />
   );
@@ -38,16 +39,22 @@ export function Badge({ tone = "gray", children }: { tone?: Tone; children: Reac
   );
 }
 
-const statusTones: Record<string, Tone> = {
-  requested: "blue",
-  approved: "green",
-  declined: "gray",
-  cancelled: "gray",
-  returned: "gray",
+const statusStyle: Record<string, { tone: Tone; Icon: LucideIcon }> = {
+  requested: { tone: "blue", Icon: Clock },
+  approved: { tone: "green", Icon: CircleCheck },
+  declined: { tone: "gray", Icon: X },
+  cancelled: { tone: "gray", Icon: X },
+  returned: { tone: "gray", Icon: Undo2 },
 };
 
 export function StatusBadge({ status }: { status: string }) {
-  return <Badge tone={statusTones[status] ?? "gray"}>{status}</Badge>;
+  const { tone, Icon } = statusStyle[status] ?? { tone: "gray" as Tone, Icon: Clock };
+  return (
+    <Badge tone={tone}>
+      <Icon aria-hidden className="mr-1 h-3 w-3" />
+      {status}
+    </Badge>
+  );
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {

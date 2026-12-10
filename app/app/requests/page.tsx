@@ -5,6 +5,7 @@ import { api } from "@/convex/_generated/api";
 import { LoanCard } from "@/components/LoanCard";
 import { Button, Empty, ErrorText, Loading, PageHeader } from "@/components/ui";
 import { useLoanAction } from "@/components/useLoanAction";
+import { X } from "lucide-react";
 
 export default function MyRequestsPage() {
   const loans = useQuery(api.loans.myRequests);
@@ -32,6 +33,7 @@ export default function MyRequestsPage() {
                     disabled={busyId === loan._id}
                     onClick={() => run(loan._id, "cancelled")}
                   >
+                    <X aria-hidden />
                     Cancel request
                   </Button>
                 )

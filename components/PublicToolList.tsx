@@ -3,6 +3,7 @@
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { categoryLabel } from "@/lib/format";
+import { CategoryIcon } from "./category";
 import { Badge, Empty, Loading } from "./ui";
 
 /** Read-only list for signed-out visitors: name and category only. */
@@ -19,7 +20,10 @@ export function PublicToolList() {
           className="flex items-center justify-between rounded-lg border border-stone-200 bg-white px-4 py-3"
         >
           <span className="font-medium">{tool.name}</span>
-          <Badge>{categoryLabel(tool.category)}</Badge>
+          <Badge>
+            <CategoryIcon category={tool.category} className="mr-1 h-3 w-3" />
+            {categoryLabel(tool.category)}
+          </Badge>
         </li>
       ))}
     </ul>

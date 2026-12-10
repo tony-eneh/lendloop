@@ -5,6 +5,7 @@ import { api } from "@/convex/_generated/api";
 import { LoanCard } from "@/components/LoanCard";
 import { Button, Empty, ErrorText, Loading, PageHeader } from "@/components/ui";
 import { useLoanAction } from "@/components/useLoanAction";
+import { Check, Undo2, X } from "lucide-react";
 
 export default function IncomingRequestsPage() {
   const loans = useQuery(api.loans.incoming);
@@ -31,14 +32,17 @@ export default function IncomingRequestsPage() {
                   loan.status === "requested" ? (
                     <>
                       <Button disabled={busy} onClick={() => run(loan._id, "approved")}>
+                        <Check aria-hidden />
                         Approve
                       </Button>
                       <Button variant="secondary" disabled={busy} onClick={() => run(loan._id, "declined")}>
+                        <X aria-hidden />
                         Decline
                       </Button>
                     </>
                   ) : loan.status === "approved" ? (
                     <Button variant="secondary" disabled={busy} onClick={() => run(loan._id, "returned")}>
+                      <Undo2 aria-hidden />
                       Mark returned
                     </Button>
                   ) : null

@@ -7,6 +7,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 import { Activity } from "@/components/LoanCard";
 import { Badge, Button, Card, Empty, ErrorText, Loading, PageHeader, StatusBadge } from "@/components/ui";
 import { errorMessage } from "@/lib/errors";
+import { ShieldCheck, ShieldOff, Trash2 } from "lucide-react";
 import { activityLabel, categoryLabel, formatRange, timeAgo } from "@/lib/format";
 
 // Visible only to admins in the nav. The real check is requireAdmin in convex/admin.ts:
@@ -73,6 +74,7 @@ function Users() {
               variant="secondary"
               onClick={() => attempt(() => setTrusted({ userId: user._id, trusted: !user.trustedLender }))}
             >
+              {user.trustedLender ? <ShieldOff aria-hidden /> : <ShieldCheck aria-hidden />}
               {user.trustedLender ? "Remove trusted" : "Mark trusted"}
             </Button>
           </div>
@@ -108,6 +110,7 @@ function Listings() {
                 </span>
               </div>
               <Button variant="danger" onClick={() => onRemove(tool._id, tool.name)}>
+                <Trash2 aria-hidden />
                 Remove
               </Button>
             </div>

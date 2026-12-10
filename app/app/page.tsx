@@ -6,7 +6,9 @@ import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { CATEGORIES, type Category } from "@/convex/lib/constants";
 import { Badge, Button, Card, Empty, ErrorText, Loading, PageHeader, inputClass } from "@/components/ui";
+import { CategoryIcon } from "@/components/category";
 import { errorMessage } from "@/lib/errors";
+import { Send, ShieldCheck } from "lucide-react";
 import { categoryLabel, formatDate, formatRange, todayIso } from "@/lib/format";
 
 export default function BrowsePage() {
@@ -21,12 +23,13 @@ export default function BrowsePage() {
           <button
             key={value ?? "all"}
             onClick={() => setCategory(value)}
-            className={`rounded-full px-3 py-1 text-sm ring-1 ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm ring-1 ${
               category === value
                 ? "bg-brand-600 text-white ring-brand-600"
                 : "bg-white text-stone-700 ring-stone-300 hover:bg-stone-100"
             }`}
           >
+            {value && <CategoryIcon category={value} className={`h-3.5 w-3.5 ${category === value ? "!text-white" : ""}`} />}
             {value ? categoryLabel(value) : "All"}
           </button>
         ))}
@@ -56,7 +59,12 @@ export default function BrowsePage() {
               {tool.description && <p className="mt-2 text-sm text-stone-600">{tool.description}</p>}
               <p className="mt-3 flex items-center gap-2 text-xs text-stone-500">
                 Lent by {tool.isMine ? "you" : tool.ownerFirstName}
-                {tool.ownerTrusted && <Badge tone="green">Trusted Lender</Badge>}
+                {tool.ownerTrusted && (
+                  <Badge tone="green">
+                    <ShieldCheck aria-hidden className="mr-1 h-3 w-3" />
+                    Trusted Lender
+                  </Badge>
+                )}
               </p>
               {tool.bookings.length > 0 && (
                 <p className="mt-1 text-xs text-stone-500">
@@ -124,6 +132,7 @@ function RequestForm({ toolId }: { toolId: Id<"tools"> }) {
           />
         </label>
         <Button type="submit" disabled={busy}>
+          <Send aria-hidden />
           Request to borrow
         </Button>
       </div>

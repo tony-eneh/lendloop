@@ -7,6 +7,7 @@ import type { Doc } from "@/convex/_generated/dataModel";
 import { CATEGORIES, CONDITIONS, type Category, type Condition } from "@/convex/lib/constants";
 import { Badge, Button, Card, Empty, ErrorText, Loading, PageHeader, inputClass } from "@/components/ui";
 import { errorMessage } from "@/lib/errors";
+import { Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { categoryLabel, formatDate } from "@/lib/format";
 
 type ToolInput = { name: string; category: Category; condition: Condition; description: string };
@@ -59,9 +60,11 @@ export default function ListingsPage() {
                   </div>
                   <div className="flex gap-2">
                     <Button variant="secondary" onClick={() => setEditing(tool)}>
+                      <Pencil aria-hidden />
                       Edit
                     </Button>
                     <Button variant="danger" onClick={() => onDelete(tool)}>
+                      <Trash2 aria-hidden />
                       Delete
                     </Button>
                   </div>
@@ -163,6 +166,7 @@ function ToolForm({ tool, onDone }: { tool: Doc<"tools"> | null; onDone: () => v
         <ErrorText message={error} />
         <div className="flex gap-2">
           <Button type="submit" disabled={busy}>
+            {tool ? <Save aria-hidden /> : <Plus aria-hidden />}
             {tool ? "Save changes" : "List tool"}
           </Button>
           {tool && (
