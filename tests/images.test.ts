@@ -17,15 +17,16 @@ describe("listing photos", () => {
     expect(await alice.as.mutation(api.tools.generateUploadUrl, {})).toEqual(expect.any(String));
   });
 
-  test("an attached photo is served on every list, including the public one", async () => {
+  test("an attached photo is served to signed-in lists but never on the public one", async () => {
     const t = setup();
     const alice = await signIn(t, "Alice");
     const imageId = await store(t, "image/jpeg");
     await alice.as.mutation(api.tools.create, { ...drill, imageId });
 
     const [publicTool] = await t.query(api.tools.listPublic, {});
-    expect(publicTool.imageUrl).toEqual(expect.any(String));
-    expect(Object.keys(publicTool).sort()).toEqual(["category", "imageUrl", "name"]);
+    expect(Object.keys(publicTool).sort()).toEqual(["category", "name"]);
+    const [listed] = await alice.as.query(api.tools.list, {});
+    expect(listed.imageUrl).toEqual(expect.any(String));
     const [mine] = await alice.as.query(api.tools.mine, {});
     expect(mine.imageUrl).toEqual(expect.any(String));
   });

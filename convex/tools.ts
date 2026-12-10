@@ -26,19 +26,17 @@ function cleanToolInput(input: { name: string; description: string }) {
 }
 
 /**
- * Public landing page list. Deliberately returns only name, category and photo
- * of tools that are not lent out today: no ids, owners or descriptions.
+ * Public landing page list. Per the brief, returns only name and category of
+ * tools that are not lent out today: no ids, owners, descriptions or photos.
  */
 export const listPublic = query({
   args: {},
   handler: async (ctx) => {
     const tools = await ctx.db.query("tools").order("desc").take(100);
-    const result: { name: string; category: Doc<"tools">["category"]; imageUrl: string | null }[] = [];
+    const result: { name: string; category: Doc<"tools">["category"] }[] = [];
     for (const tool of tools) {
       const { onLoanUntil } = await availabilityFor(ctx, tool._id);
-      if (!onLoanUntil) {
-        result.push({ name: tool.name, category: tool.category, imageUrl: await imageUrl(ctx, tool) });
-      }
+      if (!onLoanUntil) result.push({ name: tool.name, category: tool.category });
     }
     return result;
   },

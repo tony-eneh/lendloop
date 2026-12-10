@@ -215,12 +215,12 @@ The UI hides what a user cannot do (for example the Admin tab), but that is conv
 - **Secrets stay out of code and exports.** The secret lives in the Convex environment and in the n8n container environment. The workflow JSON only contains `$env.LENDLOOP_WEBHOOK_SECRET` references and no credentials. In production I would move it to an n8n credential or external secret store (see PRODUCTION.md).
 - **Idempotency.** Every automation write goes through `insertEventOnce`, which looks up a unique `idempotencyKey` first. Keys: `notify:<deliveryId>`, `reminder:<loanId>:<date>`, `n8n-failure:<workflow>:<executionId>`. Convex mutations are transactional, so the check and insert cannot race. The outbound event id is stable across retries, and n8n drops event ids it has already handled.
 - **Minimal payloads.**
-  - Public landing query returns `{ name, category }` only: no ids, owners or descriptions (covered by a test).
+  - Public landing query returns `{ name, category }` only, as the brief asks: no ids, owners, descriptions or photos (covered by a test). The landing page shows a category icon instead of a photo.
   - Outbound webhook payload: event id and type, loan id, tool name, status, dates, and the recipient's first name and email. No borrower/lender names, user ids or tool descriptions.
   - Overdue endpoint returns only the borrower's first name and email, tool name and dates.
   - Signed-in users see other neighbors by first name only; emails are visible to admins only.
   - n8n logs mask email addresses (`b***@example.com`), and the verify step forwards only the parsed event, not request headers.
-- **Photo uploads.** Only signed-in users get an upload URL. Attaching a photo is a mutation that re-checks the stored file: JPEG, PNG or WebP only (no SVG, which can carry scripts), at most 5 MB, and not already attached to another listing, so nobody can claim or later delete someone else's photo. Replacing, removing or deleting a tool deletes the old file. A daily cron (`convex/crons.ts`) deletes uploads that were never attached. Photos appear on the public page because they show the tool, not its owner.
+- **Photo uploads.** Only signed-in users get an upload URL. Attaching a photo is a mutation that re-checks the stored file: JPEG, PNG or WebP only (no SVG, which can carry scripts), at most 5 MB, and not already attached to another listing, so nobody can claim or later delete someone else's photo. Replacing, removing or deleting a tool deletes the old file. A daily cron (`convex/crons.ts`) deletes uploads that were never attached. Photos are shown to signed-in members only; the public list stays name and category.
 - **Admin lists expose only what the table shows.** Member rows carry name, email, role, trust and join date; nothing else from the user record.
 - **Server-side identity and roles.** User rows are created from the verified JWT by `users.store`; new users always get `role: "user"`. The client never sends a user id or role.
 - **Error messages.** Domain errors are `ConvexError`s with user-facing messages; unexpected errors show a generic message in the UI.
@@ -233,6 +233,8 @@ npm test          # vitest + convex-test, runs against an in-memory Convex
 npm run typecheck
 ```
 
+`next build` needs `NEXT_PUBLIC_CONVEX_URL` (written by `npx convex dev`); the app fails fast without it. For a build-only CI check any URL works, e.g. `NEXT_PUBLIC_CONVEX_URL=https://example.convex.cloud npm run build`.
+
 If your shell exports `NODE_ENV=production`, use `NODE_ENV=development npm install` so dev dependencies are installed.
 
 | File | Covers |
@@ -241,7 +243,7 @@ If your shell exports `NODE_ENV=production`, use `NODE_ENV=development npm insta
 | `tests/rbac.test.ts` | Public query leaks no owner fields; signed-out callers are rejected; users cannot edit or delete others' tools or act on others' loans; non-admins cannot call admin functions; admin powers work. |
 | `tests/loans.test.ts` | Own-tool rule, date validation, overlap on request and on approval, state machine transitions, notification recipients, deleting tools with active loans. |
 | `tests/http.test.ts` | `/n8n/*` endpoints via `t.fetch`: valid signature 200, bad signature 401, stale timestamp 401, missing headers 401, idempotent reminder write-back (exactly one record), failure reports. |
-| `tests/images.test.ts` | Upload URL needs sign-in; photo shows on all lists; wrong type, SVG and >5 MB rejected; no reusing another listing's photo; replace/remove/delete clean up files; the orphan sweep. |
+| `tests/images.test.ts` | Upload URL needs sign-in; photo shows on signed-in lists but never on the public one; wrong type, SVG and >5 MB rejected; no reusing another listing's photo; replace/remove/delete clean up files; the orphan sweep. |
 | `tests/notifications.test.ts` | Signing helper (known HMAC vector, tamper, wrong secret, stale), outbound payload is signed and minimal, retries with backoff and a visible failure after the last attempt. |
 
 ## Project layout
