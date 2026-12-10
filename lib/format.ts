@@ -2,6 +2,10 @@ import { CATEGORY_LABELS, type Category } from "@/convex/lib/constants";
 
 export const categoryLabel = (category: Category) => CATEGORY_LABELS[category];
 
+/** "good" -> "Good condition". */
+export const conditionLabel = (condition: string) =>
+  `${condition.charAt(0).toUpperCase()}${condition.slice(1)} condition`;
+
 export function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
 }

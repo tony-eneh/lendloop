@@ -4,6 +4,18 @@
 
 LendLoop is a neighborhood tool-lending board. Neighbors list tools they are happy to lend, request to borrow each other's tools for a date range, and get notifications and overdue reminders from n8n workflows.
 
+| Landing page (public) | Browse (signed in) |
+| --- | --- |
+| ![Landing page with the read-only tool list](docs/screenshots/landing.png) | ![Browse tools with category filters](docs/screenshots/browse.png) |
+| **Admin: listings** | **Admin: loans with automation activity** |
+| ![Admin listings table with search, category filter and pagination](docs/screenshots/admin-listings.png) | ![Admin loans table showing an overdue loan and its reminder](docs/screenshots/admin-loans.png) |
+
+<p>
+  <img src="docs/screenshots/phone-browse.png" alt="Browse on a phone" width="240" />
+  &nbsp;
+  <img src="docs/screenshots/phone-admin-menu.png" alt="Admin sidebar as a slide-out menu on a phone" width="240" />
+</p>
+
 Stack: Next.js 16 (App Router) · Clerk · Convex · n8n · TypeScript · Tailwind CSS + shadcn/ui · Vitest + convex-test.
 
 ## What is in the box

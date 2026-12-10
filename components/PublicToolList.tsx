@@ -26,11 +26,13 @@ export function PublicToolList() {
       {tools.map((tool, i) => (
         <li key={`${tool.name}-${i}`} className="flex items-center gap-3 rounded-xl border bg-card p-2 pr-4">
           <ToolVisual category={tool.category} name={tool.name} imageUrl={tool.imageUrl} className="size-12 shrink-0 rounded-lg" />
-          <span className="min-w-0 flex-1 truncate font-medium">{tool.name}</span>
-          <Badge variant="secondary" className="shrink-0">
-            <CategoryIcon category={tool.category} />
-            {categoryLabel(tool.category)}
-          </Badge>
+          <div className="min-w-0 flex-1 space-y-1">
+            <p className="font-medium leading-tight break-words">{tool.name}</p>
+            <Badge variant="secondary">
+              <CategoryIcon category={tool.category} />
+              {categoryLabel(tool.category)}
+            </Badge>
+          </div>
         </li>
       ))}
     </ul>

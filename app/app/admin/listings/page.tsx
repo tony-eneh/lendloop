@@ -13,7 +13,7 @@ import { ConfirmAction, ToneBadge, TrustedBadge } from "@/components/common";
 import { ToolVisual } from "@/components/ToolVisual";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/errors";
-import { categoryLabel, formatDate } from "@/lib/format";
+import { categoryLabel, conditionLabel, formatDate } from "@/lib/format";
 
 type Listing = FunctionReturnType<typeof api.admin.listings>["page"][number];
 
@@ -45,7 +45,7 @@ export default function AdminListingsPage() {
           <ToolVisual category={t.category} name={t.name} imageUrl={t.imageUrl} className="size-10 shrink-0 rounded-md" />
           <div>
             <p className="font-medium">{t.name}</p>
-            <p className="text-xs text-muted-foreground capitalize">{t.condition} condition</p>
+            <p className="text-xs text-muted-foreground">{conditionLabel(t.condition)}</p>
           </div>
         </div>
       ),
