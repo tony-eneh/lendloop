@@ -73,8 +73,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <Loading />
         ) : !isAuthenticated ? (
           <p className="text-sm text-stone-600">
-            Convex did not accept your session. Check that the Clerk &quot;convex&quot; JWT
-            template exists and CLERK_JWT_ISSUER_DOMAIN is set on the Convex deployment.
+            Convex did not accept your session. Check that the Clerk Convex integration is
+            active and CLERK_JWT_ISSUER_DOMAIN is set on the Convex deployment.
           </p>
         ) : (
           children

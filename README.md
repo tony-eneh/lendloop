@@ -36,7 +36,7 @@ flowchart LR
   end
 
   UI -->|sign in| Clerk
-  UI -->|"JWT ('convex' template)"| F
+  UI -->|"Clerk session JWT (aud convex)"| F
   F --> DB
   F -->|loan created or status changed| S
   S -->|signed POST| W1
@@ -81,10 +81,11 @@ The first push fails until `CLERK_JWT_ISSUER_DOMAIN` is set (step 2). That is ex
 
 ### 2. Connect Clerk
 
-1. In the Clerk dashboard create an application, then open **Integrations > Convex** and activate it. This creates the JWT template named `convex` (audience `convex`) that `convex/auth.config.ts` expects.
-2. Add the user's name and email to the token. In the `convex` JWT template (or **Sessions > Customize session token** if your instance has no template), add these claims, otherwise every user is stored as "Neighbor" with no email and notifications have nowhere to go:
+1. In the Clerk dashboard create an application, then open **Integrations > Convex** and activate it. This sets `"aud": "convex"` on Clerk's session token, which `convex/auth.config.ts` expects (`applicationID: "convex"`). `ConvexProviderWithClerk` then sends the session token itself; no JWT template is needed.
+2. Add the user's name and email to the token. Under **Configure > Sessions > Customize session token**, keep `aud` and add these claims, otherwise every user is stored as "Neighbor" with no email and notifications have nowhere to go:
    ```json
    {
+     "aud": "convex",
      "email": "{{user.primary_email_address}}",
      "name": "{{user.full_name}}",
      "given_name": "{{user.first_name}}"
