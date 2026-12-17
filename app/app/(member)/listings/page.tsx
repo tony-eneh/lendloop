@@ -11,6 +11,7 @@ import { CATEGORIES, CONDITIONS, type Category, type Condition } from "@/convex/
 import { CategoryIcon } from "@/components/category";
 import { ConfirmAction, Empty, ErrorText, Loading, PageHeader, ToneBadge } from "@/components/common";
 import { ToolboxArt } from "@/components/illustrations";
+import { PresenceItem, PresenceList } from "@/components/motion";
 import { PhotoPicker, uploadPhoto, type PhotoChange } from "@/components/PhotoPicker";
 import { ToolVisual } from "@/components/ToolVisual";
 import { Button } from "@/components/ui/button";
@@ -57,50 +58,54 @@ export default function ListingsPage() {
               List a tool with the form and neighbors can ask to borrow it.
             </Empty>
           ) : (
-            tools.map((tool) => (
-              <Card key={tool._id} size="sm">
-                <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-start">
-                  <div className="flex min-w-0 flex-1 gap-3">
-                    <ToolVisual
-                      category={tool.category}
-                      name={tool.name}
-                      imageUrl={tool.imageUrl}
-                      className="size-20 shrink-0 rounded-lg"
-                    />
-                    <div className="min-w-0 space-y-1">
-                      <h3 className="font-medium">{tool.name}</h3>
-                      <p className="text-xs text-muted-foreground">
-                        {categoryLabel(tool.category)} · {tool.condition} condition
-                      </p>
-                      {tool.description && <p className="text-sm text-muted-foreground">{tool.description}</p>}
-                      {tool.onLoanUntil ? (
-                        <ToneBadge tone="amber">On loan until {formatDate(tool.onLoanUntil)}</ToneBadge>
-                      ) : (
-                        <ToneBadge tone="green">Available</ToneBadge>
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex gap-2 [&>*]:flex-1 sm:shrink-0 sm:[&>*]:flex-none">
-                    <Button variant="outline" onClick={() => setEditing(tool)}>
-                      <Pencil aria-hidden />
-                      Edit
-                    </Button>
-                    <ConfirmAction
-                      title={`Remove "${tool.name}"?`}
-                      description="Pending requests for it will be declined and the borrowers notified."
-                      confirmLabel="Remove"
-                      onConfirm={() => onDelete(tool)}
-                      trigger={
-                        <Button variant="destructive">
-                          <Trash2 aria-hidden />
-                          Delete
+            <PresenceList className="space-y-3">
+              {tools.map((tool) => (
+                <PresenceItem key={tool._id}>
+                  <Card size="sm">
+                    <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                      <div className="flex min-w-0 flex-1 gap-3">
+                        <ToolVisual
+                          category={tool.category}
+                          name={tool.name}
+                          imageUrl={tool.imageUrl}
+                          className="size-20 shrink-0 rounded-lg"
+                        />
+                        <div className="min-w-0 space-y-1">
+                          <h3 className="font-medium">{tool.name}</h3>
+                          <p className="text-xs text-muted-foreground">
+                            {categoryLabel(tool.category)} · {tool.condition} condition
+                          </p>
+                          {tool.description && <p className="text-sm text-muted-foreground">{tool.description}</p>}
+                          {tool.onLoanUntil ? (
+                            <ToneBadge tone="amber">On loan until {formatDate(tool.onLoanUntil)}</ToneBadge>
+                          ) : (
+                            <ToneBadge tone="green">Available</ToneBadge>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex gap-2 [&>*]:flex-1 sm:shrink-0 sm:[&>*]:flex-none">
+                        <Button variant="outline" onClick={() => setEditing(tool)}>
+                          <Pencil aria-hidden />
+                          Edit
                         </Button>
-                      }
-                    />
-                  </div>
-                </CardContent>
-              </Card>
-            ))
+                        <ConfirmAction
+                          title={`Remove "${tool.name}"?`}
+                          description="Pending requests for it will be declined and the borrowers notified."
+                          confirmLabel="Remove"
+                          onConfirm={() => onDelete(tool)}
+                          trigger={
+                            <Button variant="destructive">
+                              <Trash2 aria-hidden />
+                              Delete
+                            </Button>
+                          }
+                        />
+                      </div>
+                    </CardContent>
+                  </Card>
+                </PresenceItem>
+              ))}
+            </PresenceList>
           )}
         </div>
       </div>

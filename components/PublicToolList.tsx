@@ -5,6 +5,7 @@ import { api } from "@/convex/_generated/api";
 import { categoryLabel } from "@/lib/format";
 import { CategoryIcon } from "./category";
 import { Empty, Loading } from "./common";
+import { Stagger } from "./motion";
 import { ToolboxArt } from "./illustrations";
 import { ToolVisual } from "./ToolVisual";
 import { Badge } from "./ui/badge";
@@ -22,7 +23,7 @@ export function PublicToolList() {
   }
 
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <Stagger as="ul" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {tools.map((tool, i) => (
         <li key={`${tool.name}-${i}`} className="flex items-center gap-3 rounded-xl border bg-card p-2 pr-4">
           <ToolVisual category={tool.category} name={tool.name} className="size-12 shrink-0 rounded-lg" />
@@ -35,6 +36,6 @@ export function PublicToolList() {
           </div>
         </li>
       ))}
-    </ul>
+    </Stagger>
   );
 }

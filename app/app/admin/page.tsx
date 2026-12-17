@@ -24,8 +24,8 @@ function Stat({
   alert?: boolean;
 }) {
   return (
-    <Link href={href} className="group rounded-xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
-      <Card size="sm" className="h-full transition-shadow group-hover:shadow-md">
+    <Link href={href} className="press group rounded-xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+      <Card size="sm" className="h-full transition-shadow duration-(--duration-fast) group-hover:shadow-md">
         <CardContent className="flex items-start justify-between gap-3">
           <div>
             <p className="text-sm text-muted-foreground">{label}</p>

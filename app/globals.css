@@ -88,6 +88,12 @@
   --sidebar-accent-foreground: oklch(0.508 0.118 165.612);
   --sidebar-border: oklch(0.923 0.003 48.717);
   --sidebar-ring: oklch(0.596 0.145 163.225);
+
+  /* Motion tokens, mirrored in lib/motion.ts. */
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 400ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dark {
@@ -158,5 +164,48 @@
   [data-slot="textarea"],
   [data-slot="select-trigger"] {
     font-size: 1rem;
+  }
+}
+
+/*
+ * Hero entrance: CSS, so it plays before hydration and the text is in the
+ * server HTML either way. Opacity and transform only.
+ */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.hero-rise {
+  animation: hero-rise var(--duration-slow) var(--ease-out) both;
+  animation-delay: calc(var(--rise-step, 0) * 60ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise {
+    animation: none;
+  }
+  /* Keep fades and colour changes, drop movement: press scale, and the
+     slides and zooms tw-animate-css gives dialogs, sheets and menus. */
+  [data-variant][data-size]:active,
+  .press:active {
+    scale: none !important;
+  }
+  [data-slot] {
+    --tw-enter-scale: 1 !important;
+    --tw-exit-scale: 1 !important;
+    --tw-enter-translate-x: 0 !important;
+    --tw-enter-translate-y: 0 !important;
+    --tw-exit-translate-x: 0 !important;
+    --tw-exit-translate-y: 0 !important;
+  }
+}
+
+/* Press feedback for clickable cards (buttons get it from buttonVariants). */
+@utility press {
+  transition: scale var(--duration-fast) var(--ease-out);
+  &:active {
+    scale: 0.98;
   }
 }

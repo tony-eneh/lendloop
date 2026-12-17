@@ -6,6 +6,7 @@ import { api } from "@/convex/_generated/api";
 import { Empty, ErrorText, Loading, PageHeader } from "@/components/common";
 import { InboxArt } from "@/components/illustrations";
 import { LoanCard } from "@/components/LoanCard";
+import { PresenceItem, PresenceList } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { useLoanAction } from "@/components/useLoanAction";
 
@@ -24,37 +25,38 @@ export default function IncomingRequestsPage() {
           When a neighbor asks to borrow something you lend, it shows up here.
         </Empty>
       ) : (
-        <div className="space-y-3">
+        <PresenceList className="space-y-3">
           {loans.map((loan) => {
             const busy = busyId === loan._id;
             return (
-              <LoanCard
-                key={loan._id}
-                loan={loan}
-                counterpartLabel="by"
-                actions={
-                  loan.status === "requested" ? (
-                    <>
-                      <Button disabled={busy} onClick={() => run(loan._id, "approved")}>
-                        <Check aria-hidden />
-                        Approve
+              <PresenceItem key={loan._id}>
+                <LoanCard
+                  loan={loan}
+                  counterpartLabel="by"
+                  actions={
+                    loan.status === "requested" ? (
+                      <>
+                        <Button disabled={busy} onClick={() => run(loan._id, "approved")}>
+                          <Check aria-hidden />
+                          Approve
+                        </Button>
+                        <Button variant="outline" disabled={busy} onClick={() => run(loan._id, "declined")}>
+                          <X aria-hidden />
+                          Decline
+                        </Button>
+                      </>
+                    ) : loan.status === "approved" ? (
+                      <Button variant="outline" disabled={busy} onClick={() => run(loan._id, "returned")}>
+                        <Undo2 aria-hidden />
+                        Mark returned
                       </Button>
-                      <Button variant="outline" disabled={busy} onClick={() => run(loan._id, "declined")}>
-                        <X aria-hidden />
-                        Decline
-                      </Button>
-                    </>
-                  ) : loan.status === "approved" ? (
-                    <Button variant="outline" disabled={busy} onClick={() => run(loan._id, "returned")}>
-                      <Undo2 aria-hidden />
-                      Mark returned
-                    </Button>
-                  ) : null
-                }
-              />
+                    ) : null
+                  }
+                />
+              </PresenceItem>
             );
           })}
-        </div>
+        </PresenceList>
       )}
     </>
   );
