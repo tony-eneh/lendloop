@@ -7,6 +7,7 @@ import { api } from "@/convex/_generated/api";
 import { Empty, ErrorText, Loading, PageHeader } from "@/components/common";
 import { PlaneArt } from "@/components/illustrations";
 import { LoanCard } from "@/components/LoanCard";
+import { PresenceItem, PresenceList } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { useLoanAction } from "@/components/useLoanAction";
 
@@ -29,23 +30,24 @@ export default function MyRequestsPage() {
           and ask to borrow it.
         </Empty>
       ) : (
-        <div className="space-y-3">
+        <PresenceList className="space-y-3">
           {loans.map((loan) => (
-            <LoanCard
-              key={loan._id}
-              loan={loan}
-              counterpartLabel="from"
-              actions={
-                loan.status === "requested" && (
-                  <Button variant="outline" disabled={busyId === loan._id} onClick={() => run(loan._id, "cancelled")}>
-                    <X aria-hidden />
-                    Cancel request
-                  </Button>
-                )
-              }
-            />
+            <PresenceItem key={loan._id}>
+              <LoanCard
+                loan={loan}
+                counterpartLabel="from"
+                actions={
+                  loan.status === "requested" && (
+                    <Button variant="outline" disabled={busyId === loan._id} onClick={() => run(loan._id, "cancelled")}>
+                      <X aria-hidden />
+                      Cancel request
+                    </Button>
+                  )
+                }
+              />
+            </PresenceItem>
           ))}
-        </div>
+        </PresenceList>
       )}
     </>
   );

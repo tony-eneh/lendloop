@@ -41,7 +41,7 @@ export function DataTable<Row extends { _id: string }>({
   return (
     <Card className="gap-0 py-0">
       {filters && <div className="flex flex-col gap-2 border-b p-3 sm:flex-row sm:flex-wrap sm:items-center">{filters}</div>}
-      <div className={cn("transition-opacity", loading && !firstLoad && "opacity-60")} aria-busy={loading}>
+      <div className={cn("transition-opacity duration-(--duration-base)", loading && !firstLoad && "opacity-60")} aria-busy={loading}>
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/40 hover:bg-muted/40">

@@ -118,7 +118,7 @@ function RequestForm({ toolId, toolName }: { toolId: Id<"tools">; toolName: stri
   }
 
   if (sent) {
-    return <p className="border-t pt-3 text-sm text-emerald-700">Request sent. Track it under My requests.</p>;
+    return <p className="animate-in border-t pt-3 text-sm text-emerald-700 duration-(--duration-base) fade-in-0">Request sent. Track it under My requests.</p>;
   }
   const id = `req-${toolId}`;
   return (
